@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-app="coasters">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coaster Atlas</title>
+<script>(function(){var a=document.documentElement,q=new URLSearchParams(location.search),p=q.get("theme")||localStorage.getItem((a.dataset.app||"app")+".theme")||a.dataset.themeDefault||"auto";a.dataset.theme=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;if(q.get("embed")==="1")a.dataset.embedded=""})()</script>
+<link rel="stylesheet" href="vendor/app-shell.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">CA</div>
+      <div class="sb-title"><b>Coaster Atlas</b><span>Roller coasters of the world</span></div>
+      <button class="icon-btn sb-toggle" aria-label="Toggle sidebar"><svg data-icon="panel"></svg></button>
+    </div>
+    <nav class="sb-nav" aria-label="Sidebar">
+      <div class="sb-group">
+        <a class="sb-item" href="#overview"><svg data-icon="home"></svg><span class="sb-text">Overview</span></a>
+        <a class="sb-item" href="#map"><svg data-icon="ring"></svg><span class="sb-text">Map</span></a>
+        <a class="sb-item" href="#records"><svg data-icon="gauge"></svg><span class="sb-text">Records</span></a>
+        <a class="sb-item" href="#trends"><svg data-icon="chart"></svg><span class="sb-text">Trends</span></a>
+        <a class="sb-item" href="#explore"><svg data-icon="table"></svg><span class="sb-text">Explore</span></a>
+      </div>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-foot-row">
+        <div class="sb-status" id="sb-status"></div>
+        <div class="seg theme-seg" role="group" aria-label="Theme">
+          <button data-theme-set="auto" aria-label="Auto theme" data-tip="Auto"><svg data-icon="monitor" class="icon sm"></svg></button>
+          <button data-theme-set="light" aria-label="Light theme" data-tip="Light"><svg data-icon="sun" class="icon sm"></svg></button>
+          <button data-theme-set="dark" aria-label="Dark theme" data-tip="Dark"><svg data-icon="moon" class="icon sm"></svg></button>
+        </div>
+      </div>
+      <button class="icon-btn theme-cycle" aria-label="Change theme"></button>
+    </div>
+  </aside>
+  <div class="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" aria-label="Menu"><svg data-icon="menu"></svg></button>
+      <div class="crumbs"><b>Coaster Atlas</b></div>
+      <div class="spacer"></div>
+      <div class="seg hide-sm" role="group" aria-label="Units" id="units">
+        <button data-units="imperial" class="on">ft · mph</button>
+        <button data-units="metric">m · km/h</button>
+      </div>
+    </header>
+
+    <div class="filters">
+      <div class="search-box"><svg data-icon="search" class="icon sm"></svg><input id="f-search" class="input" type="search" placeholder="Search coaster, park, maker" aria-label="Search"></div>
+      <select id="f-country" class="input" aria-label="Country"></select>
+      <select id="f-state" class="input" aria-label="US state" hidden></select>
+      <div class="seg" role="group" aria-label="Status" id="f-status">
+        <button data-v="all" class="on">All</button>
+        <button data-v="Operating">Operating</button>
+        <button data-v="Closed">Closed</button>
+        <button data-v="Upcoming">Upcoming</button>
+      </div>
+      <div class="seg" role="group" aria-label="Type" id="f-type">
+        <button data-v="all" class="on">All types</button>
+        <button data-v="Steel">Steel</button>
+        <button data-v="Wood">Wood</button>
+        <button data-v="Other">Other</button>
+      </div>
+      <span class="small muted" id="f-count"></span>
+      <button class="btn ghost" id="f-reset"><svg data-icon="refresh" class="icon sm"></svg><span class="btn-text">Reset</span></button>
+    </div>
+
+    <main class="content">
+      <section id="overview" class="grid stats" aria-label="Headline records"></section>
+
+      <section id="map" class="card">
+        <div class="card-head">
+          <h2>Where they are</h2><div class="spacer"></div>
+          <div class="seg" role="group" aria-label="Map region" id="map-region">
+            <button data-r="world" class="on">World</button>
+            <button data-r="usa">USA</button>
+            <button data-r="europe">Europe</button>
+            <button data-r="asia">East Asia</button>
+          </div>
+        </div>
+        <p class="desc">Scroll or pinch to zoom, drag to pan. Click a coaster for its details. <span id="map-missing"></span></p>
+        <div class="legend" id="map-legend"></div>
+        <div class="map-wrap"><svg id="map-svg" role="img" aria-label="World map of roller coasters"></svg></div>
+      </section>
+
+      <section id="records" class="grid cols-2">
+        <div class="card">
+          <div class="card-head"><h2>Leaderboard</h2><div class="spacer"></div></div>
+          <div class="seg metric-seg" role="group" aria-label="Metric" id="lb-metric"></div>
+          <p class="desc lb-desc" id="lb-desc"></p>
+          <svg class="chart" id="lb-chart"></svg>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Speed against height</h2><div class="spacer"></div></div>
+          <p class="desc">Each dot is a coaster. Taller coasters are faster, close to the free-fall curve. Click a dot for details.</p>
+          <div class="legend type-legend"></div>
+          <svg class="chart" id="scatter"></svg>
+        </div>
+      </section>
+
+      <section id="trends" class="grid cols-2">
+        <div class="card">
+          <div class="card-head"><h2>Openings by decade</h2></div>
+          <p class="desc">Year each coaster opened, by track type.</p>
+          <div class="legend type-legend"></div>
+          <svg class="chart" id="decades"></svg>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Fastest coaster by year</h2></div>
+          <p class="desc">Top speed of the fastest coaster opened so far, at each year. Click a step to see the record holder.</p>
+          <svg class="chart" id="progress"></svg>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 id="geo-title">Coasters by country</h2></div>
+          <svg class="chart" id="geo-bars"></svg>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Top manufacturers</h2></div>
+          <svg class="chart" id="maker-bars"></svg>
+        </div>
+      </section>
+
+      <section id="explore" class="card">
+        <div class="card-head"><h2>All coasters</h2><div class="spacer"></div><span class="small muted" id="tbl-count"></span></div>
+        <div class="table-wrap"><table class="table" id="tbl"><thead></thead><tbody></tbody></table></div>
+        <div class="row tbl-more"><button class="btn" id="tbl-more">Show more</button></div>
+      </section>
+
+      <p class="small muted source">
+        Data: <a href="https://www.kaggle.com/datasets/robikscube/rollercoaster-database" target="_blank" rel="noopener">Roller Coaster Database</a>
+        (Rob Mulla, scraped from Wikipedia, 2022), with photos, summaries and current status from
+        <a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>. Summary text is
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>; photos are from Wikimedia Commons under their own licences.
+        It covers coasters that have a Wikipedia article, about 1,000 worldwide, not every coaster ever built.
+      </p>
+    </main>
+  </div>
+</div>
+
+<dialog class="modal detail" id="detail" aria-labelledby="d-name">
+  <div class="modal-head"><h2 id="d-name"></h2><button class="icon-btn" data-close aria-label="Close"><svg data-icon="x"></svg></button></div>
+  <div class="modal-body" id="d-body"></div>
+</dialog>
+<div class="viz-tip" id="viz-tip" role="tooltip" hidden></div>
+
+<script src="vendor/app-shell.js"></script>
+<script src="vendor/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
